@@ -48,9 +48,9 @@
       <div class="eyebrow">A little surprise for you</div>
       <h1>For <em>Vena.</em></h1>
       <p>Before you step inside, here's a moment made just for you.</p>
-      <button class="intro-start" id="introStart" type="button">Tap to begin ♡</button>
+      <button class="intro-start" id="introStart" type="button">Play with sound ♡</button>
     </div>
-    <video id="openingVideo" playsinline preload="auto">
+    <video id="openingVideo" autoplay playsinline preload="auto">
       <source src="2026-12-08-232125050.mp4" type="video/mp4">
       Your browser does not support video playback.
     </video>
@@ -119,7 +119,9 @@
     const introCover=document.getElementById('introCover');
     const introSkip=document.getElementById('introSkip');
     function enterBirthday(){introScreen.classList.add('is-hidden');document.body.classList.remove('intro-locked');setTimeout(()=>introScreen.remove(),900)}
-    introStart.addEventListener('click',async()=>{introCover.hidden=true;introScreen.classList.add('is-playing');introSkip.hidden=false;try{await openingVideo.play()}catch(err){introCover.hidden=false;introCover.querySelector('p').textContent='Tap once more to play your birthday surprise.'}});
+    introSkip.hidden=false;
+    async function startOpeningVideo(){introCover.hidden=true;introScreen.classList.add('is-playing');try{await openingVideo.play()}catch(err){introCover.hidden=false;introCover.querySelector('p').textContent='Your browser blocked automatic sound. Tap below to start the birthday music.'}}
+    introStart.addEventListener('click',startOpeningVideo);
     openingVideo.addEventListener('ended',enterBirthday);
     introSkip.addEventListener('click',()=>{openingVideo.pause();enterBirthday()});
 
