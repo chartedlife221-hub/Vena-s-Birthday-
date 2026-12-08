@@ -115,6 +115,11 @@
     const openingVideo=document.getElementById('openingVideo');
     const introStart=document.getElementById('introStart');
     const introCover=document.getElementById('introCover');
+    function enterBirthday(){
+      introScreen.classList.add('is-hidden');
+      document.body.classList.remove('intro-locked');
+      openingVideo.pause();
+    }
     async function startOpeningVideo(){
       introCover.hidden=true;
       introScreen.classList.add('is-playing');
