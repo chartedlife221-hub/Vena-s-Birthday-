@@ -33,7 +33,6 @@
     .intro-cover h1{font-size:clamp(2.7rem,9vw,5.5rem);margin:14px 0}
     .intro-cover p{color:#eadbc7}
     .intro-start{border:1px solid var(--gold);background:var(--gold);color:#17100b;padding:14px 25px;letter-spacing:.13em;text-transform:uppercase;font-size:.72rem;cursor:pointer}
-    .intro-skip{position:absolute;z-index:2;right:18px;bottom:18px;border:1px solid rgba(255,255,255,.55);background:rgba(0,0,0,.55);color:white;padding:10px 16px;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
     body.intro-locked{overflow:hidden}
     @media(prefers-reduced-motion:reduce){.intro-screen{transition:none}}
 
@@ -48,13 +47,12 @@
       <div class="eyebrow">A little surprise for you</div>
       <h1>For <em>Vena.</em></h1>
       <p>Before you step inside, here's a moment made just for you.</p>
-      <button class="intro-start" id="introStart" type="button">Play with sound ♡</button>
+      <button class="intro-start" id="introStart" type="button">Wish Him 🤍</button>
     </div>
     <video id="openingVideo" autoplay playsinline preload="auto">
       <source src="2026-12-08-232125050.mp4" type="video/mp4">
       Your browser does not support video playback.
     </video>
-    <button class="intro-skip" id="introSkip" type="button" hidden>Skip to birthday page</button>
   </div>
   <div class="grain" aria-hidden="true"></div>
   <nav class="nav"><a class="mark" href="#">For Vena ♡</a><div class="links"><a href="#story">A little note</a>　<a href="#memories">Memories</a>　<a href="#wish">Birthday wish</a></div></nav>
@@ -117,13 +115,29 @@
     const openingVideo=document.getElementById('openingVideo');
     const introStart=document.getElementById('introStart');
     const introCover=document.getElementById('introCover');
-    const introSkip=document.getElementById('introSkip');
-    function enterBirthday(){introScreen.classList.add('is-hidden');document.body.classList.remove('intro-locked');setTimeout(()=>introScreen.remove(),900)}
-    introSkip.hidden=false;
-    async function startOpeningVideo(){introCover.hidden=true;introScreen.classList.add('is-playing');try{await openingVideo.play()}catch(err){introCover.hidden=false;introCover.querySelector('p').textContent='Your browser blocked automatic sound. Tap below to start the birthday music.'}}
+    async function startOpeningVideo(){
+      introCover.hidden=true;
+      introScreen.classList.add('is-playing');
+      openingVideo.muted=false;
+      try{await openingVideo.play()}
+      catch(err){
+        introCover.hidden=false;
+        introCover.querySelector('p').textContent='Tap below to play the birthday video with sound.';
+      }
+    }
     introStart.addEventListener('click',startOpeningVideo);
     openingVideo.addEventListener('ended',enterBirthday);
-    introSkip.addEventListener('click',()=>{openingVideo.pause();enterBirthday()});
+    window.addEventListener('load',async()=>{
+      try{
+        openingVideo.muted=false;
+        await openingVideo.play();
+        introCover.hidden=true;
+        introScreen.classList.add('is-playing');
+      }catch(err){
+        introCover.hidden=false;
+        introCover.querySelector('p').textContent='A little surprise is waiting. Tap below to play with sound.';
+      }
+    });
 
     const lightbox=document.getElementById('lightbox'), large=lightbox.querySelector('img');
     document.querySelectorAll('.photo img').forEach(img=>img.parentElement.addEventListener('click',()=>{large.src=img.src;large.alt=img.alt;lightbox.classList.add('open');document.querySelector('.close').focus()}));
