@@ -24,12 +24,38 @@
     .cake-area{padding:85px 20px;text-align:center;background:#100d0b}.cake{font-size:5rem;line-height:1.3;filter:drop-shadow(0 8px 20px #000)}.cake-area h2{font-size:2rem;margin:8px}.cake-area p{color:var(--muted);font-size:.9rem}.wish-btn{border:1px solid var(--gold);color:var(--gold2);background:transparent;padding:13px 24px;margin-top:14px;letter-spacing:.12em;text-transform:uppercase;font-size:.7rem;cursor:pointer;transition:.25s}.wish-btn:hover{background:var(--gold);color:#17100b}.surprise{min-height:1.5em;color:var(--gold2)!important;margin-top:20px!important}
     footer{border-top:1px solid var(--line);padding:28px 7vw;text-align:center;color:#8f8171;font-size:.7rem;letter-spacing:.12em}
     .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:10;display:none;align-items:center;justify-content:center;padding:25px}.lightbox.open{display:flex}.lightbox img{max-width:min(94vw,1200px);max-height:88vh;object-fit:contain}.close{position:absolute;top:20px;right:25px;border:0;background:none;color:white;font-size:2rem;cursor:pointer}
+
+    .intro-screen{position:fixed;inset:0;z-index:30;background:#090706;display:grid;place-items:center;text-align:center;padding:24px;opacity:1;visibility:visible;transition:opacity .8s ease,visibility .8s ease}
+    .intro-screen.is-playing{background:#050403}
+    .intro-screen.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+    .intro-screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#050403}
+    .intro-cover{position:relative;z-index:1;max-width:520px;padding:34px 26px;background:linear-gradient(180deg,rgba(10,7,5,.82),rgba(10,7,5,.45));border:1px solid rgba(226,196,143,.3)}
+    .intro-cover h1{font-size:clamp(2.7rem,9vw,5.5rem);margin:14px 0}
+    .intro-cover p{color:#eadbc7}
+    .intro-start{border:1px solid var(--gold);background:var(--gold);color:#17100b;padding:14px 25px;letter-spacing:.13em;text-transform:uppercase;font-size:.72rem;cursor:pointer}
+    .intro-skip{position:absolute;z-index:2;right:18px;bottom:18px;border:1px solid rgba(255,255,255,.55);background:rgba(0,0,0,.55);color:white;padding:10px 16px;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+    body.intro-locked{overflow:hidden}
+    @media(prefers-reduced-motion:reduce){.intro-screen{transition:none}}
+
     @keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
     @media(max-width:700px){.nav{padding:18px 5vw}.nav .links{display:none}.hero{background-position:54% center;min-height:92svh}section{padding:78px 6vw}.photos{grid-template-columns:1fr 1fr;gap:10px}.photo,.photo:nth-child(n){grid-column:auto;grid-row:auto;min-height:190px}.photo:nth-child(1){grid-column:span 2;min-height:330px}.cards{grid-template-columns:1fr}.card{min-height:0}.quote-band{padding:60px 7vw}.wish{padding-block:95px}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
   </style>
 </head>
-<body>
+<body class="intro-locked">
+  <div class="intro-screen" id="introScreen">
+    <div class="intro-cover" id="introCover">
+      <div class="eyebrow">A little surprise for you</div>
+      <h1>For <em>Vena.</em></h1>
+      <p>Before you step inside, here's a moment made just for you.</p>
+      <button class="intro-start" id="introStart" type="button">Tap to begin ♡</button>
+    </div>
+    <video id="openingVideo" playsinline preload="auto">
+      <source src="2026-12-08-232125050.mp4" type="video/mp4">
+      Your browser does not support video playback.
+    </video>
+    <button class="intro-skip" id="introSkip" type="button" hidden>Skip to birthday page</button>
+  </div>
   <div class="grain" aria-hidden="true"></div>
   <nav class="nav"><a class="mark" href="#">For Vena ♡</a><div class="links"><a href="#story">A little note</a>　<a href="#memories">Memories</a>　<a href="#wish">Birthday wish</a></div></nav>
   <header class="hero">
@@ -59,7 +85,7 @@
       </div>
     </section>
     <section class="film"><div class="section-head"><div class="kicker">Press play, keep the moment</div><h2>A memory in motion.</h2><p>Because some moments deserve more than a photograph.</p></div>
-      <div class="video-wrap"><video controls playsinline preload="metadata" poster="IMG-20261208-WA0005(1).jpg"><source src="IMG_20261208_220728_840.mp4" type="video/mp4">Your browser does not support video playback.</video></div>
+      <div class="video-wrap"><video controls playsinline preload="metadata" poster="IMG-20261208-WA0005(1).jpg"><source src="2026-12-08-232125050.mp4" type="video/mp4">Your browser does not support video playback.</video></div>
       <p class="video-note">A little piece of a moment, saved just for you.</p>
     </section>
     <section class="qualities"><div class="section-head"><div class="kicker">The things that make you, you</div><h2>Never lose your glow.</h2></div>
@@ -86,6 +112,17 @@
   <footer>MADE WITH CARE · FOR VENA · A LITTLE PAGE, A LOT OF HEART</footer>
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer"><button class="close" type="button" aria-label="Close photo">×</button><img alt="" src=""></div>
   <script>
+
+    const introScreen=document.getElementById('introScreen');
+    const openingVideo=document.getElementById('openingVideo');
+    const introStart=document.getElementById('introStart');
+    const introCover=document.getElementById('introCover');
+    const introSkip=document.getElementById('introSkip');
+    function enterBirthday(){introScreen.classList.add('is-hidden');document.body.classList.remove('intro-locked');setTimeout(()=>introScreen.remove(),900)}
+    introStart.addEventListener('click',async()=>{introCover.hidden=true;introScreen.classList.add('is-playing');introSkip.hidden=false;try{await openingVideo.play()}catch(err){introCover.hidden=false;introCover.querySelector('p').textContent='Tap once more to play your birthday surprise.'}});
+    openingVideo.addEventListener('ended',enterBirthday);
+    introSkip.addEventListener('click',()=>{openingVideo.pause();enterBirthday()});
+
     const lightbox=document.getElementById('lightbox'), large=lightbox.querySelector('img');
     document.querySelectorAll('.photo img').forEach(img=>img.parentElement.addEventListener('click',()=>{large.src=img.src;large.alt=img.alt;lightbox.classList.add('open');document.querySelector('.close').focus()}));
     function closeBox(){lightbox.classList.remove('open');large.src=''}
