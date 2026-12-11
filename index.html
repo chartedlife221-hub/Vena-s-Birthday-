@@ -83,10 +83,6 @@
         <button class="photo" type="button" aria-label="Open photo 5"><img src="Screenshot_20261024-061318.jpg" alt="A saved moment" loading="lazy"></button>
       </div>
     </section>
-    <section class="film"><div class="section-head"><div class="kicker">Press play, keep the moment</div><h2>A memory in motion.</h2><p>Because some moments deserve more than a photograph.</p></div>
-      <div class="video-wrap"><video controls playsinline preload="metadata" poster="IMG-20261208-WA0005(1).jpg"><source src="2026-12-08-232125050.mp4" type="video/mp4">Your browser does not support video playback.</video></div>
-      <p class="video-note">A little piece of a moment, saved just for you.</p>
-    </section>
     <section class="qualities"><div class="section-head"><div class="kicker">The things that make you, you</div><h2>Never lose your glow.</h2></div>
       <div class="cards">
         <article class="card"><div class="num">01 / KINDNESS</div><h3>A gentle heart</h3><p>The care you show, often without even realising it, is a rare kind of beauty.</p></article>
@@ -116,48 +112,57 @@
     const openingVideo=document.getElementById('openingVideo');
     const introStart=document.getElementById('introStart');
     const introCover=document.getElementById('introCover');
+    let introFinished=false;
 
     function enterBirthday(){
+      if(introFinished) return;
+      introFinished=true;
       introScreen.classList.add('is-hidden');
       document.body.classList.remove('intro-locked');
       openingVideo.pause();
     }
 
-    async function enableOpeningSound(){
+    async function startOrUnmuteVideo(){
       try{
-        openingVideo.muted=false;
-        openingVideo.volume=1;
-        if(openingVideo.paused) await openingVideo.play();
-        introCover.querySelector('p').textContent='Sound is on. Enjoy your birthday surprise.';
-        introStart.textContent='Sound on 🔊';
+        if(openingVideo.paused){
+          openingVideo.muted=false;
+          openingVideo.volume=1;
+          await openingVideo.play();
+        }else{
+          openingVideo.muted=false;
+          openingVideo.volume=1;
+          introCover.querySelector('p').textContent='Sound is on. Enjoy your birthday surprise.';
+          introStart.textContent='Sound on 🔊';
+        }
       }catch(err){
-        openingVideo.muted=true;
         introCover.querySelector('p').textContent='Tap Play to start the birthday video.';
         introStart.textContent='Play video ▶';
       }
     }
 
-    introStart.textContent='Turn sound on 🔊';
-    introStart.addEventListener('click',enableOpeningSound);
+    introStart.addEventListener('click',startOrUnmuteVideo);
     openingVideo.addEventListener('playing',()=>{
       introScreen.classList.add('is-playing');
-      introCover.querySelector('p').textContent='Your birthday surprise is playing.';
+      if(openingVideo.muted){
+        introCover.querySelector('p').textContent='Your birthday surprise is playing. Tap below for sound.';
+        introStart.textContent='Turn sound on 🔊';
+      }else{
+        introCover.querySelector('p').textContent='Your birthday surprise is playing.';
+        introStart.textContent='Sound on 🔊';
+      }
     });
     openingVideo.addEventListener('ended',enterBirthday);
     openingVideo.addEventListener('error',()=>{
-      introCover.querySelector('p').textContent='The video could not load. Please check your connection and tap Play.';
+      introCover.querySelector('p').textContent='The video could not load. Check your connection and tap Play to try again.';
       introStart.textContent='Try video ▶';
     });
 
-    document.addEventListener('DOMContentLoaded',async()=>{
-      openingVideo.muted=true;
-      openingVideo.volume=1;
-      try{
-        await openingVideo.play();
-      }catch(err){
-        introCover.querySelector('p').textContent='Tap below to start your birthday surprise.';
-        introStart.textContent='Play video ▶';
-      }
+    // Start muted automatically; browsers require a tap before allowing sound.
+    openingVideo.muted=true;
+    openingVideo.volume=1;
+    openingVideo.play().catch(()=>{
+      introCover.querySelector('p').textContent='Tap below to start your birthday surprise.';
+      introStart.textContent='Play video ▶';
     });
 
     const lightbox=document.getElementById('lightbox'), large=lightbox.querySelector('img');
