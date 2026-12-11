@@ -48,10 +48,10 @@
       <div class="eyebrow">A little surprise for you</div>
       <h1>For <em>Vena.</em></h1>
       <p>Before you step inside, here's a moment made just for you.</p>
-      <button class="intro-start" id="introStart" type="button">Wish Him 🤍</button>
+      <button class="intro-start" id="introStart" type="button">Play video ▶</button>
     </div>
-    <video id="openingVideo" autoplay muted playsinline preload="auto">
-      <source src="2026-12-08-232125050.mp4" type="video/mp4">
+    <video id="openingVideo" autoplay muted playsinline webkit-playsinline preload="auto">
+      <source src="2026-12-08-232125050.mp4?v=20261211-1640" type="video/mp4">
       Your browser does not support video playback.
     </video>
   </div>
@@ -160,7 +160,7 @@
     // Start muted automatically; browsers require a tap before allowing sound.
     openingVideo.muted=true;
     openingVideo.volume=1;
-    openingVideo.play().catch(()=>{
+    openingVideo.load();\n    openingVideo.play().catch(()=>{
       introCover.querySelector('p').textContent='Tap below to start your birthday surprise.';
       introStart.textContent='Play video ▶';
     });
