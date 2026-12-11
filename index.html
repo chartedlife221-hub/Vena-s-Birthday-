@@ -29,10 +29,11 @@
     .intro-screen.is-playing{background:#050403}
     .intro-screen.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
     .intro-screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#050403}
-    .intro-cover{position:relative;z-index:1;max-width:520px;padding:34px 26px;background:linear-gradient(180deg,rgba(10,7,5,.82),rgba(10,7,5,.45));border:1px solid rgba(226,196,143,.3)}
-    .intro-cover h1{font-size:clamp(2.7rem,9vw,5.5rem);margin:14px 0}
-    .intro-cover p{color:#eadbc7}
-    .intro-start{border:1px solid var(--gold);background:var(--gold);color:#17100b;padding:14px 25px;letter-spacing:.13em;text-transform:uppercase;font-size:.72rem;cursor:pointer}
+    .intro-screen video{z-index:0}
+    .intro-cover{position:absolute;z-index:2;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,420px);padding:12px 16px;background:rgba(10,7,5,.72);border:1px solid rgba(226,196,143,.3);backdrop-filter:blur(8px)}
+    .intro-cover .eyebrow,.intro-cover h1{display:none}
+    .intro-cover p{color:#eadbc7;margin:0 0 8px;font-size:.82rem}
+    .intro-start{border:1px solid var(--gold);background:var(--gold);color:#17100b;padding:11px 18px;letter-spacing:.1em;text-transform:uppercase;font-size:.7rem;cursor:pointer}
     body.intro-locked{overflow:hidden}
     @media(prefers-reduced-motion:reduce){.intro-screen{transition:none}}
 
@@ -127,30 +128,35 @@
         openingVideo.muted=false;
         openingVideo.volume=1;
         if(openingVideo.paused) await openingVideo.play();
-        introCover.hidden=true;
-        introScreen.classList.add('is-playing');
+        introCover.querySelector('p').textContent='Sound is on. Enjoy your birthday surprise.';
+        introStart.textContent='Sound on 🔊';
       }catch(err){
         openingVideo.muted=true;
-        introCover.hidden=false;
-        introCover.querySelector('p').textContent='Tap again to start the birthday video. Your browser may be blocking playback.';
+        introCover.querySelector('p').textContent='Tap Play to start the birthday video.';
+        introStart.textContent='Play video ▶';
       }
     }
 
-    introStart.textContent='Tap for Sound 🔊';
+    introStart.textContent='Turn sound on 🔊';
     introStart.addEventListener('click',enableOpeningSound);
+    openingVideo.addEventListener('playing',()=>{
+      introScreen.classList.add('is-playing');
+      introCover.querySelector('p').textContent='Your birthday surprise is playing.';
+    });
     openingVideo.addEventListener('ended',enterBirthday);
+    openingVideo.addEventListener('error',()=>{
+      introCover.querySelector('p').textContent='The video could not load. Please check your connection and tap Play.';
+      introStart.textContent='Try video ▶';
+    });
 
-    window.addEventListener('load',async()=>{
+    document.addEventListener('DOMContentLoaded',async()=>{
       openingVideo.muted=true;
       openingVideo.volume=1;
       try{
         await openingVideo.play();
-        introCover.hidden=false;
-        introCover.querySelector('p').textContent='Your birthday surprise is playing. Tap below to turn on the sound.';
       }catch(err){
-        introCover.hidden=false;
-        introCover.querySelector('p').textContent='A little surprise is waiting. Tap below to start the video with sound.';
-        introStart.textContent='Play Birthday Video ▶';
+        introCover.querySelector('p').textContent='Tap below to start your birthday surprise.';
+        introStart.textContent='Play video ▶';
       }
     });
 
