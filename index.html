@@ -160,7 +160,8 @@
     // Start muted automatically; browsers require a tap before allowing sound.
     openingVideo.muted=true;
     openingVideo.volume=1;
-    openingVideo.load();\n    openingVideo.play().catch(()=>{
+    openingVideo.load();
+    openingVideo.play().catch(()=>{
       introCover.querySelector('p').textContent='Tap below to start your birthday surprise.';
       introStart.textContent='Play video ▶';
     });
