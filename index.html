@@ -49,7 +49,7 @@
       <p>Before you step inside, here's a moment made just for you.</p>
       <button class="intro-start" id="introStart" type="button">Wish Him 🤍</button>
     </div>
-    <video id="openingVideo" autoplay playsinline preload="auto">
+    <video id="openingVideo" autoplay muted playsinline preload="auto">
       <source src="2026-12-08-232125050.mp4" type="video/mp4">
       Your browser does not support video playback.
     </video>
@@ -115,32 +115,42 @@
     const openingVideo=document.getElementById('openingVideo');
     const introStart=document.getElementById('introStart');
     const introCover=document.getElementById('introCover');
+
     function enterBirthday(){
       introScreen.classList.add('is-hidden');
       document.body.classList.remove('intro-locked');
       openingVideo.pause();
     }
-    async function startOpeningVideo(){
-      introCover.hidden=true;
-      introScreen.classList.add('is-playing');
-      openingVideo.muted=false;
-      try{await openingVideo.play()}
-      catch(err){
-        introCover.hidden=false;
-        introCover.querySelector('p').textContent='Tap below to play the birthday video with sound.';
-      }
-    }
-    introStart.addEventListener('click',startOpeningVideo);
-    openingVideo.addEventListener('ended',enterBirthday);
-    window.addEventListener('load',async()=>{
+
+    async function enableOpeningSound(){
       try{
         openingVideo.muted=false;
-        await openingVideo.play();
+        openingVideo.volume=1;
+        if(openingVideo.paused) await openingVideo.play();
         introCover.hidden=true;
         introScreen.classList.add('is-playing');
       }catch(err){
+        openingVideo.muted=true;
         introCover.hidden=false;
-        introCover.querySelector('p').textContent='A little surprise is waiting. Tap below to play with sound.';
+        introCover.querySelector('p').textContent='Tap again to start the birthday video. Your browser may be blocking playback.';
+      }
+    }
+
+    introStart.textContent='Tap for Sound 🔊';
+    introStart.addEventListener('click',enableOpeningSound);
+    openingVideo.addEventListener('ended',enterBirthday);
+
+    window.addEventListener('load',async()=>{
+      openingVideo.muted=true;
+      openingVideo.volume=1;
+      try{
+        await openingVideo.play();
+        introCover.hidden=false;
+        introCover.querySelector('p').textContent='Your birthday surprise is playing. Tap below to turn on the sound.';
+      }catch(err){
+        introCover.hidden=false;
+        introCover.querySelector('p').textContent='A little surprise is waiting. Tap below to start the video with sound.';
+        introStart.textContent='Play Birthday Video ▶';
       }
     });
 
